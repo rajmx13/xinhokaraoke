@@ -1,0 +1,1 @@
+{"description":"Plataforma de Karaokê: pesquise a música, escolha a versão e cante dentro do site, sem ir ao YouTube.","engines":{"node":">=18"},"name":"plataforma-karaoke","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}

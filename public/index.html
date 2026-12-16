@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plataforma de Karaokê</title>
+<meta name="description" content="Pesquise a música, escolha a versão de karaokê e cante dentro da plataforma, sem ir ao YouTube.">
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<header class="topo">
+  <h1>🎤 Plataforma de Karaokê</h1>
+  <p class="subtitulo">Pesquise a música, escolha a versão e cante aqui dentro — sem ir ao YouTube e sem assinatura (podem aparecer anúncios do próprio YouTube).</p>
+  <form id="busca" class="busca" autocomplete="off">
+    <label class="sr-only" for="campo-busca">Nome da música ou do cantor</label>
+    <input id="campo-busca" type="search" placeholder="Nome da música ou do cantor…" enterkeyhint="search">
+    <button type="submit" class="botao botao-principal">Pesquisar</button>
+  </form>
+  <nav class="estilos" aria-label="Atalhos por estilo">
+    <button type="button" class="chip" data-busca="pagode anos 90 karaokê playback com letra">Pagode</button>
+    <button type="button" class="chip" data-busca="sertanejo karaokê playback com letra">Sertanejo</button>
+    <button type="button" class="chip" data-busca="forró karaokê playback com letra">Forró</button>
+    <button type="button" class="chip" data-busca="arrocha karaokê playback com letra">Arrocha</button>
+    <button type="button" class="chip" data-busca="MPB karaokê playback com letra">MPB</button>
+    <button type="button" class="chip" data-busca="samba karaokê playback com letra">Samba</button>
+    <button type="button" class="chip" data-busca="gospel karaokê playback com letra">Gospel</button>
+    <button type="button" class="chip" data-busca="rock nacional karaokê playback com letra">Rock nacional</button>
+    <button type="button" class="chip" data-busca="international hits karaoke Sing King">Internacionais</button>
+  </nav>
+</header>
+
+<main class="conteudo">
+  <section class="palco-coluna" aria-label="Palco">
+    <div id="palco" class="palco">
+      <div class="palco-vazio">
+        <p class="palco-vazio-titulo">O palco está livre 🎶</p>
+        <p>Pesquise uma música e toque em <strong>Cantar</strong> numa das versões ao lado.</p>
+      </div>
+    </div>
+    <div id="palco-info" class="palco-info" hidden>
+      <h2 id="palco-titulo"></h2>
+      <p id="palco-canal" class="palco-canal"></p>
+      <div class="palco-acoes">
+        <button type="button" id="btn-tela-cheia" class="botao">⛶ Tela cheia</button>
+        <button type="button" id="btn-favoritar" class="botao">♥ Favoritar</button>
+        <button type="button" id="btn-outra-versao" class="botao">Outra versão</button>
+        <button type="button" id="btn-proxima" class="botao">Próxima da fila ⏭</button>
+        <a id="link-youtube" class="botao botao-link" href="#" target="_blank" rel="noopener">Ver no YouTube</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="resultados-coluna" aria-label="Resultados da pesquisa">
+    <h2 id="resultados-titulo" class="secao-titulo">Versões de karaokê</h2>
+    <p id="resultados-status" class="status" role="status"></p>
+    <div id="resultados" class="resultados"></div>
+  </section>
+</main>
+
+<section class="paineis">
+  <div class="painel" aria-label="Fila da festa">
+    <h2 class="secao-titulo">Fila da festa</h2>
+    <label class="campo-nome">
+      Quem vai cantar a próxima que você adicionar:
+      <input id="nome-cantor" type="text" placeholder="Nome do colega" maxlength="40">
+    </label>
+    <ol id="fila" class="lista-simples"></ol>
+    <p id="fila-vazia" class="status">Fila vazia. Toque em “+ Fila” numa versão para enfileirar.</p>
+  </div>
+  <div class="painel" aria-label="Favoritos">
+    <h2 class="secao-titulo">Favoritos</h2>
+    <ul id="favoritos" class="lista-simples"></ul>
+    <p id="favoritos-vazio" class="status">Nenhum favorito ainda. Toque no ♥ de uma versão.</p>
+  </div>
+  <div class="painel" aria-label="Histórico">
+    <h2 class="secao-titulo">Histórico</h2>
+    <ul id="historico" class="lista-simples"></ul>
+    <p id="historico-vazio" class="status">As músicas que você cantar aparecem aqui.</p>
+  </div>
+</section>
+
+<footer class="rodape">
+  <p>Os vídeos são dos canais de karaokê do YouTube e tocam no player oficial deles, aqui dentro da plataforma. Canais com ★ são os bem avaliados, que vêm primeiro na lista.</p>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
