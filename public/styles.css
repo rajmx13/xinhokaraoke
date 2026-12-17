@@ -37,7 +37,7 @@ body {
 
 .logo {
   display: block;
-  width: min(280px, 46vw);
+  width: min(180px, 50vw);
   height: auto;
   margin: 0 auto;
 }
