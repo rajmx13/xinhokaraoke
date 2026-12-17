@@ -223,14 +223,61 @@ window.addEventListener('message', (evento) => {
   if (estado === 0) proximaDaFila(); // terminou: chama a próxima da fila
 });
 
-function outraVersao() {
-  if (!resultadosAtuais.length) return;
-  for (let passo = 1; passo <= resultadosAtuais.length; passo++) {
-    const i = (indiceAtual + passo) % resultadosAtuais.length;
-    if (resultadosAtuais[i].embeddable !== false) {
-      prepararPalco(resultadosAtuais[i], i);
+// Extrai o nome da música (e do cantor, quando vem no título) tirando as
+// palavras de karaokê, para pesquisar outras versões da MESMA música — e não
+// simplesmente pegar o próximo item da lista, que pode ser outra música
+// (por exemplo nas listas de estilo ou na tela inicial).
+function nomeDaMusica(titulo) {
+  let nome = String(titulo || '')
+    .replace(/\[[^\]]*\]|\([^)]*\)/g, ' ')
+    .split('|')[0]
+    .replace(/🎤|🎵|🎶|📝|▶️?/g, ' ')
+    .replace(/karaok[eê]/gi, ' ')
+    .replace(/\b(playback|sem vocal|com letra|letra|version|ao vivo|oficial|hd|4k)\b/gi, ' ')
+    .replace(/vers[ãa]o/gi, ' ')
+    .replace(/\s*[-–—/]\s*$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  // Título no formato "Música - Cantor -" depois da limpeza: apara pontas.
+  nome = nome.replace(/^[-–—\s]+|[-–—\s]+$/g, '');
+  return nome || String(titulo || '').trim();
+}
+
+async function outraVersao() {
+  if (!videoAtual) return;
+  const atual = videoAtual;
+  const termo = nomeDaMusica(atual.title);
+  statusEl.textContent = `Procurando outra versão de “${termo}”…`;
+  try {
+    const resposta = await fetch(`/api/search?q=${encodeURIComponent(termo)}`);
+    const dados = await resposta.json();
+    if (!resposta.ok) throw new Error(dados.error || 'A busca falhou.');
+    const versoes = dados.results || [];
+    // Gira dentro das versões da mesma música: a partir da atual, a próxima
+    // que toca aqui dentro; se a atual não estiver na lista, a primeira outra.
+    const posicaoAtual = versoes.findIndex((v) => v.id === atual.id);
+    let escolhida = -1;
+    for (let passo = 1; passo <= versoes.length; passo++) {
+      const i = (posicaoAtual + passo) % versoes.length;
+      if (versoes[i].id !== atual.id && versoes[i].embeddable !== false) {
+        escolhida = i;
+        break;
+      }
+    }
+    if (escolhida === -1) {
+      statusEl.textContent = `Não achei outra versão de “${termo}” que toque aqui dentro.`;
       return;
     }
+    resultadosAtuais = versoes;
+    tituloResultados.textContent = `Versões de karaokê — ${termo}`;
+    const recomendados = versoes.filter((v) => v.recommended).length;
+    statusEl.textContent = `${versoes.length} versões encontradas` +
+      (recomendados ? `, ${recomendados} de canais recomendados (★) primeiro.` : '.');
+    const campo = $('campo-busca');
+    if (campo) campo.value = termo;
+    prepararPalco(versoes[escolhida], escolhida);
+  } catch (erro) {
+    statusEl.textContent = `${erro.message} Toque em “Outra versão” para tentar de novo.`;
   }
 }
 
