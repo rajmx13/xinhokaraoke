@@ -423,3 +423,22 @@ desenharFila();
 desenharFavoritos();
 desenharHistorico();
 buscar('sucessos brasileiros karaokê playback com letra', 'sucessos brasileiros');
+
+// ---------- manual ----------
+const manualFundo = $('manual-fundo');
+function abrirManual() {
+  manualFundo.hidden = false;
+  $('fechar-manual').focus();
+}
+function fecharManual() {
+  manualFundo.hidden = true;
+  $('abrir-manual').focus();
+}
+$('abrir-manual').addEventListener('click', abrirManual);
+$('fechar-manual').addEventListener('click', fecharManual);
+manualFundo.addEventListener('click', (evento) => {
+  if (evento.target === manualFundo) fecharManual();
+});
+document.addEventListener('keydown', (evento) => {
+  if (evento.key === 'Escape' && !manualFundo.hidden) fecharManual();
+});

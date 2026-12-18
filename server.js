@@ -149,7 +149,10 @@ async function searchYouTube(query) {
     const durationSeconds = parseDurationSeconds(duration);
     if (!title || !isKaraokeVideo(title, channel)) continue;
     if (durationSeconds != null && (durationSeconds < 60 || durationSeconds > 15 * 60)) continue;
-    const thumbs = (v.thumbnail && v.thumbnail.thumbnails) || [];
+    if (!/^[A-Za-z0-9_-]{11}$/.test(v.videoId)) continue;
+    const thumbs = ((v.thumbnail && v.thumbnail.thumbnails) || []).filter((t) =>
+      /^https:\/\/i\.ytimg\.com\//.test(t.url || '')
+    );
     const views = parseViews(v.viewCountText ? v.viewCountText.simpleText : null);
     videos.push({
       id: v.videoId,
@@ -218,6 +221,7 @@ async function searchKaraoke(rawQuery) {
 
 // Cache curto da busca + limite simples por IP, para não abusar do YouTube.
 const searchCache = new Map();
+let buscasEmAndamento = 0;
 const rateBuckets = new Map();
 function rateLimited(ip) {
   const now = Date.now();
@@ -241,13 +245,14 @@ function securityHeaders() {
   return {
     // frame-src libera só o player oficial do YouTube; o resto fica fechado.
     'Content-Security-Policy':
-      "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://i.ytimg.com data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'",
+      "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://i.ytimg.com data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
     // Essencial: envia a origem do site ao player do YouTube. Sem Referer,
     // o YouTube recusa o vídeo incorporado (Erro 153, tela preta/branca).
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'SAMEORIGIN',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
   };
 }
 
@@ -257,14 +262,23 @@ function sendJson(res, status, body) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, 'http://localhost');
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.writeHead(405, { ...securityHeaders(), Allow: 'GET, HEAD' });
+    return res.end('Método não permitido');
+  }
+  let url;
+  try {
+    url = new URL(req.url, 'http://localhost');
+  } catch {
+    return sendJson(res, 400, { error: 'Pedido inválido.' });
+  }
 
   if (url.pathname === '/health') {
     return sendJson(res, 200, { ok: true });
   }
 
   if (url.pathname === '/api/search') {
-    const q = (url.searchParams.get('q') || '').trim();
+    const q = (url.searchParams.get('q') || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
     if (q.length < 2 || q.length > 120) {
       return sendJson(res, 400, { error: 'Digite o nome da música ou do cantor.' });
     }
@@ -277,6 +291,10 @@ const server = http.createServer(async (req, res) => {
     if (cached && Date.now() - cached.at < 10 * 60 * 1000) {
       return sendJson(res, 200, { query: q, results: cached.results, cached: true });
     }
+    if (buscasEmAndamento >= 4) {
+      return sendJson(res, 429, { error: 'Muita gente pesquisando agora. Tente de novo em instantes.' });
+    }
+    buscasEmAndamento++;
     try {
       const results = await searchKaraoke(q);
       if (searchCache.size > 100) searchCache.clear();
@@ -287,13 +305,22 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 502, {
         error: 'Não consegui buscar agora. Confira a internet e tente de novo.',
       });
+    } finally {
+      buscasEmAndamento--;
     }
   }
 
   // Arquivos estáticos (somente dentro de public/).
-  const pathname = url.pathname === '/' ? '/index.html' : url.pathname;
+  let pathname;
+  try {
+    pathname = decodeURIComponent(url.pathname);
+  } catch {
+    res.writeHead(400, securityHeaders());
+    return res.end('Pedido inválido');
+  }
+  if (pathname === '/') pathname = '/index.html';
   const filePath = path.normalize(path.join(PUBLIC_DIR, pathname));
-  if (!filePath.startsWith(PUBLIC_DIR)) {
+  if (filePath !== PUBLIC_DIR && !filePath.startsWith(PUBLIC_DIR + path.sep)) {
     res.writeHead(403, securityHeaders());
     return res.end('Proibido');
   }
@@ -305,11 +332,15 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, {
       ...securityHeaders(),
       'Content-Type': MIME[path.extname(filePath)] || 'application/octet-stream',
-      'Cache-Control': 'public, max-age=300',
+      'Cache-Control': filePath.endsWith('.html') ? 'no-cache' : 'public, max-age=300',
     });
     res.end(content);
   });
 });
+
+server.headersTimeout = 10000;
+server.requestTimeout = 30000;
+server.keepAliveTimeout = 5000;
 
 // 0.0.0.0 + PORT: lição do portal — não depender de HOSTNAME.
 server.listen(PORT, '0.0.0.0', () => {
