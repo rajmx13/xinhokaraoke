@@ -382,3 +382,5 @@ ol.lista-simples { list-style: decimal inside; }
 }
 .manual-fim { color: var(--texto-suave); margin: 16px 0 0; font-size: 0.92rem; }
 .contador { display: block; margin-top: 2px; color: var(--texto-suave); font-size: 0.82rem; opacity: 0.85; }
+.marca { display: block; margin-top: 8px; color: var(--texto-suave); font-size: 0.85rem; letter-spacing: 0.02em; }
+.marca strong { color: var(--rosa); }
