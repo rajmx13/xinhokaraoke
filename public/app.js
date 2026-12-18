@@ -404,7 +404,16 @@ document.querySelectorAll('.chip').forEach((chip) =>
 
 $('btn-tela-cheia').addEventListener('click', () => {
   const alvo = $('player') || palco;
-  if (alvo.requestFullscreen) alvo.requestFullscreen().catch(() => palco.requestFullscreen && palco.requestFullscreen());
+  const pedir = alvo.requestFullscreen || alvo.webkitRequestFullscreen;
+  if (pedir) {
+    const resultado = pedir.call(alvo);
+    if (resultado && resultado.catch) resultado.catch(() => {});
+  } else {
+    // iPhone (Safari) não deixa a página pedir tela cheia: quem faz é o
+    // botão de tela cheia do próprio player do YouTube.
+    statusEl.textContent =
+      'No iPhone, toque no botão de tela cheia dentro do vídeo (canto do player) para ampliar.';
+  }
 });
 $('btn-favoritar').addEventListener('click', () => alternarFavorito(videoAtual));
 $('btn-outra-versao').addEventListener('click', outraVersao);
