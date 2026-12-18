@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xinho Karaokê</title>
 <meta name="description" content="Pesquise a música, escolha a versão de karaokê e cante dentro da plataforma, sem ir ao YouTube.">
-<link rel="stylesheet" href="/styles.css?v=5">
+<link rel="stylesheet" href="/styles.css?v=6">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
 </head>
 <body>
@@ -49,6 +49,27 @@
         <a id="link-youtube" class="botao botao-link" href="#" target="_blank" rel="noopener">Ver no YouTube</a>
       </div>
     </div>
+  <section class="paineis">
+    <div class="painel" aria-label="Fila da festa">
+      <h2 class="secao-titulo">Fila da festa</h2>
+      <label class="campo-nome">
+        Quem vai cantar a próxima que você adicionar:
+        <input id="nome-cantor" type="text" placeholder="Nome do colega" maxlength="40">
+      </label>
+      <ol id="fila" class="lista-simples"></ol>
+      <p id="fila-vazia" class="status">Fila vazia. Toque em “+ Fila” numa versão para enfileirar.</p>
+    </div>
+    <div class="painel" aria-label="Favoritos">
+      <h2 class="secao-titulo">Favoritos</h2>
+      <ul id="favoritos" class="lista-simples"></ul>
+      <p id="favoritos-vazio" class="status">Nenhum favorito ainda. Toque no ♥ de uma versão.</p>
+    </div>
+    <div class="painel" aria-label="Histórico">
+      <h2 class="secao-titulo">Histórico</h2>
+      <ul id="historico" class="lista-simples"></ul>
+      <p id="historico-vazio" class="status">As músicas que você cantar aparecem aqui.</p>
+    </div>
+  </section>
   </section>
 
   <section class="resultados-coluna" aria-label="Resultados da pesquisa">
@@ -58,27 +79,6 @@
   </section>
 </main>
 
-<section class="paineis">
-  <div class="painel" aria-label="Fila da festa">
-    <h2 class="secao-titulo">Fila da festa</h2>
-    <label class="campo-nome">
-      Quem vai cantar a próxima que você adicionar:
-      <input id="nome-cantor" type="text" placeholder="Nome do colega" maxlength="40">
-    </label>
-    <ol id="fila" class="lista-simples"></ol>
-    <p id="fila-vazia" class="status">Fila vazia. Toque em “+ Fila” numa versão para enfileirar.</p>
-  </div>
-  <div class="painel" aria-label="Favoritos">
-    <h2 class="secao-titulo">Favoritos</h2>
-    <ul id="favoritos" class="lista-simples"></ul>
-    <p id="favoritos-vazio" class="status">Nenhum favorito ainda. Toque no ♥ de uma versão.</p>
-  </div>
-  <div class="painel" aria-label="Histórico">
-    <h2 class="secao-titulo">Histórico</h2>
-    <ul id="historico" class="lista-simples"></ul>
-    <p id="historico-vazio" class="status">As músicas que você cantar aparecem aqui.</p>
-  </div>
-</section>
 
 <footer class="rodape">
   <p>Os vídeos são dos canais de karaokê do YouTube e tocam no player oficial deles, aqui dentro da plataforma. Canais com ★ são os bem avaliados, que vêm primeiro na lista.</p>
