@@ -116,7 +116,7 @@ body {
 
 .conteudo {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 0.8fr);
   gap: 20px;
   max-width: 1280px;
   margin: 0 auto;
@@ -209,21 +209,21 @@ body {
 .secao-titulo { margin: 4px 0 8px; font-size: 1.2rem; }
 .status { margin: 0 0 10px; color: var(--texto-suave); }
 
-.resultados { display: flex; flex-direction: column; gap: 10px; }
+.resultados { display: flex; flex-direction: column; gap: 8px; }
 
 .cartao {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   background: var(--cartao);
   border: 2px solid var(--borda);
   border-radius: 14px;
-  padding: 10px;
+  padding: 8px;
   min-width: 0;
 }
 .cartao.tocando { border-color: var(--rosa); }
 
 .cartao img {
-  width: 128px;
+  width: 88px;
   aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: 8px;
@@ -235,7 +235,7 @@ body {
 
 .cartao-titulo {
   margin: 0 0 2px;
-  font-size: 1rem;
+  font-size: 0.92rem;
   font-weight: 650;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -244,12 +244,12 @@ body {
   overflow-wrap: anywhere;
 }
 
-.cartao-meta { margin: 0 0 8px; color: var(--texto-suave); font-size: 0.9rem; overflow-wrap: anywhere; }
+.cartao-meta { margin: 0 0 6px; color: var(--texto-suave); font-size: 0.82rem; overflow-wrap: anywhere; }
 .recomendado { color: #ffd54d; font-weight: 700; }
 .nao-incorpora { color: #ffb3c9; }
 
 .cartao-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
-.cartao-acoes .botao { padding: 7px 14px; font-size: 0.95rem; }
+.cartao-acoes .botao { padding: 5px 12px; font-size: 0.88rem; }
 .cartao-acoes .botao-cantar { background: var(--rosa); border-color: var(--rosa); color: #fff; }
 .cartao-acoes .botao-cantar:hover { background: var(--rosa-escuro); }
 
@@ -319,7 +319,7 @@ ol.lista-simples { list-style: decimal inside; }
 @media (max-width: 480px) {
   .busca { flex-direction: column; }
   .busca .botao-principal { width: 100%; }
-  .cartao img { width: 104px; }
+  .cartao img { width: 80px; }
   .play-grande .circulo { width: 76px; height: 76px; font-size: 2rem; }
 }
 
