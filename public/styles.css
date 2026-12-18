@@ -381,3 +381,4 @@ ol.lista-simples { list-style: decimal inside; }
   border: 2px solid var(--borda); border-radius: 10px;
 }
 .manual-fim { color: var(--texto-suave); margin: 16px 0 0; font-size: 0.92rem; }
+.contador { display: block; margin-top: 2px; color: var(--texto-suave); font-size: 0.82rem; opacity: 0.85; }

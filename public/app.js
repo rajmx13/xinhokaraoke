@@ -442,3 +442,16 @@ manualFundo.addEventListener('click', (evento) => {
 document.addEventListener('keydown', (evento) => {
   if (evento.key === 'Escape' && !manualFundo.hidden) fecharManual();
 });
+
+// ---------- contador de visitas ----------
+(async () => {
+  try {
+    const jaContou = sessionStorage.getItem('karaoke-visita-contada');
+    const resposta = await fetch('/api/views');
+    const dados = await resposta.json();
+    if (!jaContou) sessionStorage.setItem('karaoke-visita-contada', '1');
+    if (dados && typeof dados.total === 'number') {
+      $('contador').textContent = `👁 ${dados.total.toLocaleString('pt-BR')} visitas`;
+    }
+  } catch { /* sem contador, a plataforma continua */ }
+})();

@@ -261,6 +261,33 @@ function sendJson(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+
+// Contador de visitas do rodapé: uma vez por visita, robô não conta,
+// nenhum dado pessoal guardado. O total fica em /data (volume da Railway,
+// permanente) quando existe; sem volume, fica em .data e zera ao republicar.
+const VIEWS_DIR = fs.existsSync('/data') ? '/data' : path.join(__dirname, '.data');
+const VIEWS_FILE = path.join(VIEWS_DIR, 'views.json');
+let totalVisitas = 0;
+try {
+  totalVisitas = JSON.parse(fs.readFileSync(VIEWS_FILE, 'utf8')).total || 0;
+} catch { /* primeira vez */ }
+const visitasRecentes = new Map();
+function registrarVisita(ip, userAgent) {
+  if (/bot|crawl|spider|slurp|preview|headless/i.test(userAgent || '')) return totalVisitas;
+  const agora = Date.now();
+  if (agora - (visitasRecentes.get(ip) || 0) < 30 * 60 * 1000) return totalVisitas;
+  visitasRecentes.set(ip, agora);
+  if (visitasRecentes.size > 1000) visitasRecentes.clear();
+  totalVisitas++;
+  try {
+    fs.mkdirSync(VIEWS_DIR, { recursive: true });
+    fs.writeFileSync(VIEWS_FILE, JSON.stringify({ total: totalVisitas }));
+  } catch (err) {
+    console.error('Não consegui guardar o contador:', err.message);
+  }
+  return totalVisitas;
+}
+
 const server = http.createServer(async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, { ...securityHeaders(), Allow: 'GET, HEAD' });
@@ -271,6 +298,13 @@ const server = http.createServer(async (req, res) => {
     url = new URL(req.url, 'http://localhost');
   } catch {
     return sendJson(res, 400, { error: 'Pedido inválido.' });
+  }
+
+  if (url.pathname === '/api/views') {
+    const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown')
+      .split(',')[0]
+      .trim();
+    return sendJson(res, 200, { total: registrarVisita(ip, req.headers['user-agent']) });
   }
 
   if (url.pathname === '/health') {
